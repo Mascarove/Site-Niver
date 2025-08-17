@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Só abra quando… (Gatinhos • modo imersivo) 😺💌</title>
+  <style>
+    :root{
+      /* Paleta gatínea */
+      --cream:#fff9f1;
+      --peach:#ffe3cf;
+      --rose:#ffd1dc;
+      --mint:#dff7e6;
+      --sky:#e8f5ff;
+      --ink:#4b3f3a;
+      --line:#e6d8cc;
+      --envelope:#ffe7d6;         /* envelope base (pelinho claro) */
+      --envelope-dark:#ffcdb1;    /* tampa */
+      --accent:#ff9bb3;           /* selinho/patinhas */
+      --accent2:#a3d7ff;          /* foco/acessibilidade */
+      --paper:#fffdf8;            /* papel interno */
+      --shadow:0 8px 24px rgba(0,0,0,.10);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial;
+      background:
+        radial-gradient(1200px 700px at 10% -10%, var(--rose), transparent 60%),
+        radial-gradient(900px 700px at 120% 10%, var(--mint), transparent 50%),
+        linear-gradient(180deg, #ffffff, var(--cream) 60%, var(--sky));
+      overflow-x:hidden;
+    }
+
+    /* Cabeçalho */
+    header{ position:sticky; top:0; z-index:8; backdrop-filter: blur(8px);
+      background:linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.6));
+      border-bottom:1px solid rgba(0,0,0,.06); }
+    .wrap{ max-width:1100px; margin:0 auto; padding:14px 18px }
+    h1{ margin:4px 0; font-size:clamp(20px, 2.4vw, 32px); display:flex; align-items:center; gap:10px }
+    .sub{ opacity:.85; font-size:clamp(12px,1.5vw,15px) }
+
+    /* Padrão de patinhas no topo */
+    .paws-strip{ height:8px; background:
+      radial-gradient(circle 6px at 6px 6px, #e9c5cf 99%, transparent 100%) 0 0/28px 28px repeat-x,
+      radial-gradient(circle 4px at 20px 4px, #e9c5cf 99%, transparent 100%) 0 0/28px 28px repeat-x,
+      radial-gradient(circle 4px at 14px 22px, #e9c5cf 99%, transparent 100%) 0 0/28px 28px repeat-x,
+      linear-gradient(to right, transparent, transparent);
+    }
+
+    /* Grade */
+    .grid{ display:grid; gap:20px; padding:22px 18px 90px; max-width:1100px; margin:0 auto;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); transition: opacity .3s ease, transform .3s ease }
+    .grid.hidden{ opacity:0; transform: scale(.98); pointer-events:none }
+
+    /* Elementos fofos caindo (patinhas/bolinhas/peixinhos) */
+    .float-layer{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0 }
+    .floaty{ position:absolute; top:-8vh; font-size:clamp(16px,2.4vw,24px); opacity:.9;
+      animation: fall linear forwards; filter: drop-shadow(0 2px 3px rgba(0,0,0,.15)); }
+    @keyframes fall{ to{ transform: translateY(120vh) rotate(360deg)} }
+
+    /* Cartas */
+    .card{ position:relative; padding:14px; border-radius:18px; background:rgba(255,255,255,.75); box-shadow: var(--shadow); overflow:hidden }
+    .title{ font-weight:700; margin-bottom:12px; font-size:15px; display:flex; align-items:center; gap:8px }
+    .title .dot{ width:10px; height:10px; border-radius:999px; background:var(--accent); box-shadow:0 0 0 3px rgba(255,155,179,.3) }
+    .badge-open{ position:absolute; top:10px; right:10px; background:linear-gradient(180deg, #fff, #ffeef4); color:#9c3b62; border:1px solid rgba(0,0,0,.06);
+      font-size:11px; padding:6px 8px; border-radius:999px; box-shadow: var(--shadow); display:none }
+    .card.open .badge-open{ display:inline-block }
+
+    /* Envelope com orelhinhas de gato */
+    .envelope{ position:relative; height:180px; border-radius:14px; cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent;
+      perspective: 1000px; background:var(--envelope); display:grid; place-items:center; box-shadow: inset 0 -6px 0 rgba(0,0,0,.03), inset 0 6px 0 rgba(255,255,255,.6); }
+    /* Orelhas */
+    .envelope::before, .envelope::after{ content:""; position:absolute; top:-14px; width:0; height:0; border-left:16px solid transparent; border-right:16px solid transparent; border-bottom:20px solid var(--envelope);
+      filter: drop-shadow(0 2px 0 rgba(0,0,0,.05)); }
+    .envelope::before{ left:26px; transform: rotate(-8deg) }
+    .envelope::after{ right:26px; transform: rotate(8deg) }
+
+    /* Tampa */
+    .envelope .lip{ position:absolute; inset:0; height:58%; transform-origin: top center; background: linear-gradient(180deg, var(--envelope-dark), var(--envelope));
+      clip-path: polygon(0 0, 100% 0, 50% 65%); border-top-left-radius:14px; border-top-right-radius:14px; transition: transform .75s cubic-bezier(.2,.7,.15,1), box-shadow .6s; box-shadow:0 10px 16px rgba(0,0,0,.08) }
+
+    /* Bigode e focinho */
+    .envelope .nose{ position:absolute; top:56%; left:50%; transform:translate(-50%,-50%); width:26px; height:26px; border-radius:50% 50% 40% 40%;
+      background: radial-gradient(circle at 40% 40%, #fff, #ffc5d4 60%); border:1px solid rgba(0,0,0,.06); box-shadow:0 2px 6px rgba(0,0,0,.12) }
+    .envelope .whisker{ position:absolute; top:56%; width:40px; height:2px; background:rgba(0,0,0,.15) }
+    .envelope .whisker.left{ left:calc(50% - 48px) }
+    .envelope .whisker.right{ right:calc(50% - 48px) }
+
+    .envelope .front-label{ position:absolute; inset:auto 12px 12px 12px; text-align:center; opacity:.9; font-size:14px }
+    .envelope.open .lip{ transform: rotateX(165deg); box-shadow:0 14px 22px rgba(0,0,0,.12) }
+
+    /* Modal/Leitor imersivo (entrar na carta) */
+    .reader{ position:fixed; inset:0; z-index:12; display:none; place-items:center; padding:20px; backdrop-filter: blur(6px);
+      background: radial-gradient(800px 600px at 50% 10%, rgba(255,255,255,.95), rgba(255,255,255,.75)); }
+    .reader.show{ display:grid; animation: fadeIn .35s ease }
+    @keyframes fadeIn{ from{ opacity:0 } to{ opacity:1 } }
+
+    .reader-card{ width:min(980px, 96vw); max-height:86vh; background: white; border-radius:20px; box-shadow:0 16px 40px rgba(0,0,0,.18); border:1px solid rgba(0,0,0,.06);
+      display:flex; flex-direction:column; overflow:hidden }
+    .reader-head{ position:relative; padding:16px 18px 14px; background:linear-gradient(180deg, var(--peach), var(--cream)); border-bottom:1px solid rgba(0,0,0,.06) }
+    .reader-title{ font-weight:800; font-size:clamp(16px,2.2vw,20px); display:flex; align-items:center; gap:8px }
+    .reader-title .cat{ font-size:20px }
+
+    /* detalhe orelhinhas na cabeça do leitor */
+    .reader-head::before, .reader-head::after{ content:""; position:absolute; top:-14px; width:0; height:0; border-left:18px solid transparent; border-right:18px solid transparent; border-bottom:22px solid var(--peach); filter: drop-shadow(0 2px 0 rgba(0,0,0,.05)); }
+    .reader-head::before{ left:18px; transform: rotate(-7deg) }
+    .reader-head::after{ right:18px; transform: rotate(7deg) }
+
+    .reader-body{ padding:18px; overflow:auto; background: repeating-linear-gradient(transparent,transparent 34px, rgba(255,223,230,.25) 35px);
+      scrollbar-gutter: stable both-edges }
+    .paper{ background: var(--paper); border:1px dashed var(--line); border-radius:14px; padding:18px; line-height:1.72; font-size:17px; box-shadow: inset 0 2px 0 rgba(255,255,255,.7) }
+    .paper p{ margin:.7em 0 }
+    .paper img{ display:block; max-width:100%; height:auto; border-radius:12px; margin-top:10px }
+
+    .reader-foot{ display:flex; gap:10px; justify-content:space-between; align-items:center; padding:12px 14px; border-top:1px solid rgba(0,0,0,.06); background:#fff }
+    .btn{ padding:10px 14px; border-radius:12px; border:1px solid rgba(0,0,0,.08); background:linear-gradient(180deg, #fff, #f7f7ff); cursor:pointer; font-weight:700 }
+    .btn:focus-visible{ outline: 3px solid var(--accent2); outline-offset: 2px }
+    .status{ font-size:12px; opacity:.8 }
+
+    /* Rodapézinho com ações utilitárias */
+    .actions{ position:fixed; bottom:12px; left:50%; transform:translateX(-50%); z-index:7; display:flex; gap:8px }
+    .actions .chip{ background:rgba(255,255,255,.9); border:1px solid rgba(0,0,0,.08); padding:8px 12px; border-radius:999px; box-shadow: var(--shadow); font-size:12px; cursor:pointer }
+
+    /* Mensagem final */
+    .final{ position:fixed; inset:0; display:none; place-items:center; z-index:20; backdrop-filter: blur(6px);
+      background: radial-gradient(600px 400px at 50% 20%, rgba(255,255,255,.9), rgba(255,255,255,.6)); }
+    .final .box{ background:white; padding:24px 20px; border-radius:18px; text-align:center; max-width:560px; margin:0 16px; box-shadow: 0 10px 30px rgba(0,0,0,.12); border:1px solid rgba(0,0,0,.06) }
+    .final .box h2{ margin:0 0 8px; font-size: clamp(20px,2.8vw,28px) }
+    .final .box p{ margin:0; opacity:.88 }
+    .final.show{ display:grid }
+
+    @media (max-width:520px){ .envelope{ height:170px } .paper{ font-size:16px } }
+  </style>
+</head>
+<body>
+  <div class="paws-strip" aria-hidden="true"></div>
+  <header>
+    <div class="wrap">
+      <h1>😺 Só abra quando… <span aria-hidden="true">💌</span></h1>
+      <div class="sub">12 cartinhas para ti. Clique num envelope para "entrar" — o progresso fica salvo no seu navegador.</div>
+    </div>
+  </header>
+
+  <!-- Camada de patinhas/bolinhas caindo -->
+  <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+
+  <!-- Grade com todos os envelopes -->
+  <main class="grid" id="grid"></main>
+
+  <!-- Leitor imersivo da carta -->
+  <section class="reader" id="reader" aria-modal="true" role="dialog" aria-labelledby="readerTitle" aria-hidden="true">
+    <div class="reader-card">
+      <div class="reader-head">
+        <div class="reader-title" id="readerTitle"><span class="cat">🐾</span><span id="readerHeading">Só abra quando…</span></div>
+      </div>
+      <div class="reader-body">
+        <article class="paper" id="readerContent">
+          <!-- Conteúdo injetado aqui -->
+        </article>
+      </div>
+      <div class="reader-foot">
+        <div class="status" id="readerStatus">—</div>
+        <div style="display:flex; gap:8px">
+          <button class="btn" id="prevBtn" title="Carta anterior">⟵ Anterior</button>
+          <button class="btn" id="nextBtn" title="Próxima carta">Próxima ⟶</button>
+          <button class="btn" id="closeReader">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mensagem final -->
+  <div class="final" id="final">
+    <div class="box">
+      <h2>Parabéns! Você abriu todas as cartas 🐾🎉</h2>
+      <p>Espero que tenha gostado das cartas. Pode recarregar: continua tudo abertinho. 😽</p>
+      <button class="btn" id="closeFinal">Fechar</button>
+    </div>
+  </div>
+
+  <!-- Ações utilitárias -->
+  <div class="actions" aria-label="Ações rápidas">
+    <button class="chip" id="resetBtn" title="Limpar progresso (local)">🔁 Limpar progresso</button>
+  </div>
+
+  <script>
+    // ================= CONFIG =================
+    const TITLES = [
+      '…estiver feliz sem motivo',
+      '…sentir que tudo deu errado hoje',
+      '…quiser rir de bobeiras',
+      '…sentir saudade de alguém',
+      '…precisar de coragem',
+      '…sentir medo do futuro',
+      '…se sentir triste',
+      '…se sentir perdida no mundo',
+      '…sentir vontade de sumir 🌫️',
+      '…quiser acreditar em magia',
+      '…precisar de um abraço',
+      '…estiver ansiosa',
+      'quiser ouvir músicas que te recomendo'
+    ];
+
+    // === Conteúdos das cartas ===
+    // Substitua cada string HTML do array abaixo pelo que quiser: parágrafos longos, imagens, GIFs etc.
+    // Exemplo de imagem/gif: <img src="gatos/fofinho.gif" alt="gato fofo">  (pasta local ou URL)
+    // ⚠️ IMPORTANTE: mantenha 30 itens.
+   const CONTENT = [
+  `<p>Oi Bia!.</p>
+   <p>Há dias em que a vida parece sorrir sem razão, como se o vento brincasse nas folhas ou a luz dançasse sobre a parede do seu quarto. Esses momentos são preciosos: um lembrete de que a alegria às vezes chega sem aviso, sem explicação, apenas para tocar sua alma.</p>
+   <p>Não se pergunte por que você se sente assim. Apenas sinta. Respire o instante e permita que a felicidade se instale, mesmo que seja por pouco tempo. É nesse silêncio, nessa leveza sem motivo, que a vida se revela com toda a sua beleza.</p>
+   <p>🌸 Um pedacinho de poesia:</p>
+   <p><em>"Ria sem razão<br>
+       Deixe o sol tocar sua mão,<br>
+       E siga contente, por puro sentimento."</em></p>
+    <p>Com carinho,<br>Gustavo</p>`,
+  // Se quiser adicionar mais cartas, continue com vírgula e outro template string
+      `<p>Eu estarei aqui para escutá-la. Para acolher cada sensação, cada pensamento, e dar apoio sem pressa. Hoje pode ter sido um dia difícil, mas você não está sozinha. Respire fundo, sinta o que precisa ser sentido e lembre-se: há beleza mesmo nos momentos mais complicados.</p>
+
+    <p>Permita-se pausar, abraçar a si mesma e sentir que cada emoção tem seu valor. Mesmo quando tudo parece errado, há um fio de luz que permanece, pronto para guiá-la de volta à esperança.</p>
+
+    <p><strong>Poema do dia:</strong></p>
+
+    <p>Estou aqui para ouvir,<br>  
+    Para escutar o que seu coração quer dizer.<br>  
+    Se o dia parece pesado demais,<br>  
+    Não precisa carregar sozinho o que não dá pra conter.</p>
+
+    <p>Respire fundo, feche os olhos devagar,<br>  
+    Sinta cada dor, sem medo de chorar.<br>  
+    O vento passa, a chuva se vai,<br>  
+    E a luz retorna, trazendo paz.</p>
+
+    <p>O peso do momento não vai durar,<br>  
+    Como folhas que dançam no ar.<br>  
+    Erga a cabeça, olhe pro céu,<br>  
+    Mesmo nublado, há beleza ao léu.</p>
+
+    <p>A cada tropeço, a vida ensina,<br>  
+    Que a esperança sempre germina.<br>  
+    Entre as lágrimas, um sorriso nasce,<br>  
+    E cada dor se transforma em chave.</p>
+
+    <p>Chore se precisar, depois levante,<br>  
+    Não há pressa, não há instante.<br>  
+    Pois depois da noite, vem o sol,<br>  
+    E o mundo inteiro abre seu farol.</p>
+
+    <p>Respire, querida, você vai se encontrar,<br>  
+    Mais forte, mais viva, pronta para amar.</p>
+
+    <p>Com carinho,<br>Gustavo</p>`,
+
+    `<p>Oiiiiii, como vai??</p>
+
+    <p>Espero que esteja bem, sabe é bom rir de algumas bobeiras de vez enquando.  
+    Então separei umas 3 piadas pra você, só porque sei que um sorriso às vezes é o melhor remédio.  
+    Então, senta, relaxa, e vamos lá (só não sei se vai gostar kk):</p>
+
+    <p>📜 Piada 1:</p>
+    <p><em>
+    Havia dois patos. Um deles vira e fala pro outro: quack.<br>
+    Aí o outro responde: quack.<br>
+    Do nada chega um pintinho e fala: piu.<br>
+    Um dos patos vira e fala: Ih, a lá o cara querendo mudar de assunto.
+    </em></p>
+
+    <p>📜 Piada 2:</p>
+    <p><em>
+    Fui pegar o ônibus e um anão sentou do meu lado,<br>
+    aí o ônibus parou e o anão escorregou e eu peguei ele e botei de novo no banco.<br>
+    Aí o ônibus parou novamente, ele escorregou de novo e eu coloquei ele no banco.<br>
+    Na terceira parada ele começou a me xingar, fui conversar com ele, e ele me fala:<br>
+    “Porra, já faz 3 paradas que eu tô tentando descer e você fica me segurando!”
+    </em></p>
+
+    <p>📜 Piada 3:</p>
+    <p><em>
+    Era uma vez um cara no deserto que tinha um braço deficiente.<br>
+    Ele achou uma lâmpada e a esfregou. De lá, saiu um gênio.<br>
+    — Você tem 3 desejos! — disse o gênio.<br>
+    — Uau! Quero que meu braço fique igual ao outro — disse o cara.<br>
+    O gênio foi e transformou os dois braços em deficientes.<br>
+    — NÃO! AO CONTRÁRIO! — disse o cara.<br>
+    Então o gênio foi e pôs os dois braços deficientes ao contrário.<br>
+    — RETARDADOOO! — gritou o cara, em agonia.<br>
+    Então o gênio o transformou em um retardado.<br>
+    — AIN HÃN AAAA UUMM — disse o cara, retardado.
+    </em></p>
+
+    <p>Espero que alguma delas tenha arrancado pelo menos um sorrisinho.  
+    Rir é como um abraço invisível, aquece de dentro pra fora.</p>
+
+    <p>Com carinho e um pouco de besteira,</p>
+    <p>Gustavo</p>`,
+      `<p>Tudo bem? Espero que sim!</p>
+ <p>Eu não sei exatamente do que você sente falta. Talvez nem você saiba. Pode ser de um sorriso que já não vê faz tempo, de um cheiro que ficou perdido em algum lugar da memória, ou de um momento tão simples que, na época, nem parecia tão especial. Mas que hoje… ah, hoje faria toda a diferença.</p>
+
+ <p>A saudade é estranha. Às vezes ela vem com nome e sobrenome, endereço e rosto. Outras, chega sem aviso, sem explicação, só um aperto leve no peito e uma vontade de voltar, mesmo sem saber pra onde.</p>
+
+ <p>E olha, tá tudo bem. Saudade não é só ausência, também é prova de que algo valeu a pena. É um abraço que ficou guardado dentro da gente. É como se fosse uma caixinha de lembranças que o coração insiste em abrir de vez em quando, só pra confirmar que aquilo foi real.</p>
+
+ <p>Então, respira. Não precisa expulsar essa saudade. Deixa ela sentar um pouco, contar suas histórias silenciosas. Ela só aparece porque, em algum momento, você viveu coisas que mereciam ser lembradas.</p>
+
+ <p>E talvez, só talvez, aquilo ou aquele alguém que você procura… também esteja sentindo a sua falta.</p>
+
+ <p>Com carinho,<br>— de alguém que entende</p>`,
+      `<p>Ei…</p>
+    <p>Talvez você esteja aí, olhando para o que precisa fazer, e o coração batendo mais rápido do que deveria. Talvez a sua mente esteja criando todos os cenários possíveis para te convencer a não tentar. Eu entendo. A gente sempre acha que não está pronto… até perceber que o “pronto” nunca vem, e que a coragem não é ausência de medo, é decidir mesmo tremendo.</p>
+
+    <p>Você não precisa se sentir gigante para agir. Pode ir pequeno mesmo, um passo de cada vez. Ninguém exige que você pule o oceano, mas, se quiser, você pode começar molhando os pés.</p>
+    <p>A verdade é que, se der errado, você ainda vai ter aprendido. E, se der certo, vai se orgulhar tanto por não ter desistido antes de tentar.</p>
+    <p>Então respira. Olha pra frente. E vai.<br>O mundo é muito mais gentil com quem se arrisca do que com quem se esconde.</p>
+
+    <p>Com carinho,<br>Gu.</p>`,
+    `<p>Opa, eu sei… o futuro pode assustar. Mas antes de pensar nele, quero te contar algo que ouvi uma vez.</p>
+
+    <p>Dizem que o passado se chama “passado” porque passou — ele já cumpriu o papel dele, deixou as lições e foi descansar.</p>
+
+    <p>O presente se chama “presente” porque é isso mesmo: um presente. O único pedaço de tempo que podemos segurar nas mãos e viver de verdade.</p>
+
+    <p>E o futuro… ah, o futuro é um “porvir”. Ele ainda não existe, é só uma promessa em branco esperando você escolher as cores.</p>
+
+    <p>Então, se hoje o amanhã te assusta, volta para o agora. Sinta o presente como quem abre um embrulho devagar, com cuidado, aproveitando cada detalhe. Porque é desse cuidado com o hoje que o amanhã nasce mais leve.</p>
+
+    <p>E, quando o medo aparecer, lembra: você não precisa controlar o futuro, só precisa se cuidar no presente. O resto… o resto chega quando for hora.</p>
+
+    <p>Com carinho, Gu.</p>`,
+      `<p>Se você está lendo isto, é porque algo apertou seu peito… e tudo bem. Não precisa consertar nada agora; às vezes o melhor remédio é simplesmente permitir-se sentir.</p>
+
+        <p>Mesmo sem te conhecer pessoalmente, quero te lembrar de coisas que já me fizeram sorrir por perto: a sua voz, doce e calma, que parece abraçar quem escuta; o seu cabelo, que pelas fotos conta histórias e te dá um ar único, elegante sem esforço. Cada detalhe que você escolhe fala por você, revela um pouco da sua essência.</p>
+
+        <p>E há algo que realmente se destaca em você: a sua gentileza. Boa de conversa, capaz de puxar assuntos com naturalidade, com uma presença silenciosa que acolhe. O riso que surge sem aviso, a atenção que você dá, tornam dias melhores para outras pessoas — e talvez também para você, mesmo que nem sempre perceba.</p>
+
+        <p>Se hoje tudo parece cinza, lembra: a cor não te define, é apenas um instante. Toma algo quentinho, deixa a música abraçar seus sentidos, deixa a janela se tornar paisagem por alguns minutos. Chora se precisar. Rir também vale. Faz o que seu corpo pede; ele conhece caminhos que a mente às vezes esquece.</p>
+
+        <p>Guarda esta mensagem em algum canto fácil de alcançar. Volta quando quiser se lembrar: você é necessária, querida, e carrega uma doçura que faz diferença. Mesmo nos dias mais nublados, há beleza no jeito discreto, verdadeiro e precioso com que você segue adiante.</p>
+
+        <p>Seu coração é de ouro.</p>
+
+        <p>Com carinho,<br>
+        Gu</p>`,
+      `<p>Se você está lendo isso agora, é porque, de alguma forma, o mundo parece ter ficado grande demais e os seus passos, pequenos demais. Mas antes de acreditar nisso, respira. Sabe… o caminho nunca se perde de verdade. Às vezes, ele só se esconde atrás de um dia difícil, de um cansaço que pesa mais do que deveria ou de um silêncio que parece não acabar. Mas o caminho ainda está aí, e ele sabe esperar.</p>
+
+        <p>Você não precisa ter todas as respostas hoje. Nem amanhã. A vida não é um mapa fechado, é mais como um céu estrelado: você não precisa conhecer todas as constelações, basta encontrar uma estrela para saber pra onde seguir. E você tem mais estrelas do que imagina. Elas estão nas pessoas que se importam com você, nos sonhos que ainda te arrepiam, nas pequenas coisas que fazem seu coração sorrir sem pedir permissão.</p>
+
+        <p>Se em algum momento sentir que não é suficiente, lembre-se: você já é mais do que bastante só por estar aqui, agora. O mundo não precisa que você seja perfeita, ele só precisa que você continue sendo você mesma nos dias em que esquece quem é.</p>
+
+        <p>Então… levanta devagar. Beba um copo d'água. Sente o ar entrando nos seus pulmões. Cada suspiro é um lembrete de que você ainda está no jogo.</p>
+
+        <p>E, de vez em quando, se perder é só o jeito que a vida encontra para te mostrar um novo caminho. Eu acredito em você. Sempre.</p>
+
+        <p>Com carinho, Gu.</p>`,
+      `<p>Opa, sabe, é completamente normal ter vontade de sumir um pouco do mundo, pois muitas vezes há tantas coisas nessa vida que ficamos sobrecarregados, então as vezes é bom sumir pra dar uma esfriada na cabeça, eu não sabia muito o que falar nesta carta, mas fique com o poema pelo menos kkkkk </p>
+
+        <p>
+        Se a vontade for de se esconder,<br>
+        de fechar a porta,<br>
+        de deixar o mundo lá fora,<br>
+        tudo bem.
+        </p>
+
+        <p>
+        Não é fraqueza, é abrigo.<br>
+        É o corpo pedindo descanso,<br>
+        a mente pedindo silêncio,<br>
+        a alma pedindo colo.
+        </p>
+
+        <p>
+        Sumir não é deixar de existir,<br>
+        é só se recolher em si mesma,<br>
+        como quem guarda uma flor<br>
+        até o tempo da primavera.
+        </p>
+
+        <p>
+        Você pode se afastar do barulho,<br>
+        desligar as vozes,<br>
+        ficar pequena por um instante.<br>
+        Isso não apaga quem você é.
+        </p>
+
+        <p>
+        Porque até o sol se esconde<br>
+        atrás das nuvens,<br>
+        e nem por isso deixa de brilhar.
+        </p>
+
+        <p>
+        Então, se a vontade de sumir chegar,<br>
+        permita-se.<br>
+        Mas lembre:<br>
+        o mundo continua precisando do seu jeito único<br>
+        de estar presente<br>
+        quando voltar.
+        </p>`,
+      `<p>Feitiço felino: “que eu encontre beleza escondida em cada miado do dia”. ✨</p>
+      
+        <p> Agora você está enfeitiçada kk</p>`,
+      `<p>
+    Ei, tudo bem??<br>
+    se hoje a vontade de um abraço apertar, guarda esse aqui dentro do coração.<br>
+    Não resolve tudo, eu sei, mas às vezes é só disso que a gente precisa: sentir que não está sozinho no mundo.
+    </p>
+
+    <p>
+    Um abraço não cobra nada, não pede explicação, ele só diz, em silêncio: “eu tô aqui”.
+    </p>
+
+    <p>
+    Então, quando o peso aumentar, lembra que, sempre existe um colo no caminho, sempre existe alguém disposto a segurar a sua mão.
+    </p>
+
+    <p>
+    Com carinho,<br>
+    Gu.</p>
+
+    <p><img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExdWh3Nzh6MmQyZmllYTE3ODRhMXM5NjFodTNvODJodTRuOHNoN20wciZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/fiWRwKU7MgXl750Kfk/giphy.gif" </p>`,
+      `<p>
+    Ei, olha só… eu sei que hoje tudo parece correr mais rápido do que deveria. 
+    O relógio gira, as notícias chegam, as vidas dos outros aparecem diante dos seus olhos 
+    como se o mundo inteiro estivesse em movimento — e só você tivesse ficado parado.
+    </p>
+
+    <p>
+    Mas a verdade é que a gente vive em uma era que mostra demais, fala demais, exige demais. 
+    É natural que o coração aperte quando parece que nunca vamos alcançar tudo.
+    </p>
+
+    <p>
+    Nessas horas, eu lembro de uma frase que minha mãe sempre dizia: 
+    <strong>cada coisa tem seu tempo.</strong> 
+    E ela tinha razão. O que é seu não vai se perder porque demorou. 
+    O que precisa chegar, chega.
+    </p>
+
+    <p>
+    A ansiedade vem como uma onda, mas, como toda onda, também se desfaz. 
+    E quando ela se desfaz, quem permanece é você, inteira, aqui, viva, capaz de seguir.
+    </p>
+
+    <p>
+    Então, mesmo que tudo pareça correr depressa demais, não esquece: 
+    o tempo também é seu aliado. Você não precisa viver a vida na velocidade dos outros. 
+    Só precisa continuar no seu passo.
+    </p>
+
+    <p>
+    Com carinho,<br>
+    Gus
+    </p>
+    <p><img src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" alt="Abraço animado" width="250"></p>
+
+    <p> Esse gif é de uma cena da série <strong>The Office</strong>, é uma série maravilhosa, recomendo caso queira assistir, talvez se distraia um pouco. Mas a primeira temporada é meio sem graça, mas juro que fica muito bom partindo pra segunda temporada kkkk.</p>`,
+      `<section>
+  <p>Oii — aqui estão as músicas que eu recomendo. Coloquei o link e uma linha com o que eu sinto sobre cada uma. Abra quando quiser ouvir algo novo (ou conhecido) e bem vindo a minha pequena playlist de recomendações. Sei que seu gosto músical é diferente, pode ser que não goste de algumas ou de nenhuma, mas espero as escute.</p>
+
+  <ul>
+    <li>
+      <a href="https://youtu.be/1W7omVNffPY" target="_blank" rel="noopener noreferrer">Sweet Home</a><br>
+      Ouça essa música quando estiver tranquila: feche os olhos, olhe a janela e observe a vida. Sei que não é seu estilo, mas espero que goste :)
+    </li>
+
+    <li>
+      <a href="https://youtu.be/5NV6Rdv1a3I" target="_blank" rel="noopener noreferrer">Daft Punk</a><br>
+      Simplesmente umas das minhas músicas favoritas, amo escutar quando estou num bom dia kkkk.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/_A0Beo0M-tQ" target="_blank" rel="noopener noreferrer">The Wisp Sings</a><br>
+      Olha essa é uma música amo de mais, apesar de ser meio melancólica, é uma música que consegue me trazer uma certa paz, uma calmaria boa. Espero que goste.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/FgS1b2nU8AQ" target="_blank" rel="noopener noreferrer">Sex, Drugs, Etc.</a><br>
+      Não liga pro nome, a vibe é ótima, pelo menos pra mim kkk.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/qU9mHegkTc4" target="_blank" rel="noopener noreferrer">505</a><br>
+      Tem gente que ama e tem gente que odeia, eu já ouvi muito. Mas hoje em dia nem tanto, mas ainda gosto.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/eM68ISI8slM" target="_blank" rel="noopener noreferrer">Alcohol</a><br>
+      Acho engraçadinha; conta uma historinha sobre "álcool" — Mas tá em inglês.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/m7Bc3pLyij0" target="_blank" rel="noopener noreferrer">Happier</a><br>
+      Essa música é maravilhosa, talvez você conheça. Porém é triste, quando você vê a letra musica junto com vídeo, meio que as duas coisas contam uma historia, no fim você percebe que quem está "cantando" a música, é o cachorro da garota. Isso é de quebrar o coração.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/GsF05B8TFWg" target="_blank" rel="noopener noreferrer">More Than You Know</a><br>
+      Eu ouvia essa quando criança — cheia de nostalgia.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/1lrFsXkT_rM" target="_blank" rel="noopener noreferrer">Sailor Song</a><br>
+      Escuto essa música quando to meio perdido na vida. Me ajuda a lembrar que virá momentos bons no futuro.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/YVkUvmDQ3HY" target="_blank" rel="noopener noreferrer">Without Me (Eminem)</a><br>
+      Ah, é o Eminem — música boa demais.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/7cALsFk-IfQ" target="_blank" rel="noopener noreferrer">K.</a><br>
+      Passa uma vibe bem louca, adoro.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/qwaPyrdGLGg" target="_blank" rel="noopener noreferrer">Somewhere Only We Know</a><br>
+      Simplesmente amo essa música.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/KKHNf2GTp7o" target="_blank" rel="noopener noreferrer">I'm a Mess</a><br>
+      Essa música é do Ed, meu cantor favorito, então a música é perfeita.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/tscMSXk_jaQ" target="_blank" rel="noopener noreferrer">If We Have Each Other</a><br>
+      Difícil descrever, só sei que é muito boa.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/qEnF6EB-yMs" target="_blank" rel="noopener noreferrer">Mississippi Queen</a><br>
+      Foda demais — aparece em um episódio de "Apenas um Show".
+    </li>
+
+    <li>
+      <a href="https://youtu.be/JTeKpWp8Psw" target="_blank" rel="noopener noreferrer">Fourth of July</a><br>
+      Ah essa música... é triste, ainda mais a historia por trás de sua criação... Mas é linda.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/HyHNuVaZJ-k" target="_blank" rel="noopener noreferrer">Feel Good Inc.</a><br>
+      Top demais.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/yscx--yLRSA" target="_blank" rel="noopener noreferrer">Celestial</a><br>
+      Dedico essa a você — o vídeo traz tradução da letra. Também do Ed.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/_RQ1mRbm53U" target="_blank" rel="noopener noreferrer">Nadie se muere</a><br>
+      Gosto bastante dessa música.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/mJjHVOv2bWI" target="_blank" rel="noopener noreferrer">Anjos</a><br>
+      Me viciei nessa música.
+    </li>
+
+    <li>
+      <a href="https://youtu.be/BGOkflruicw" target="_blank" rel="noopener noreferrer">Fotografia</a><br>
+      Essa música você já conhece, te indico ela, a tradução é bonita, talvez se nunca tenha visto. Fala como o amor poder ser difícil mas que mesmo assim a única coisa que nos cura. Te dedico ela também.
+    </li>
+  </ul>
+
+  <p>Espero que tenha gostado de alguma</p>
+</section>
+`
+    ];
+
+    // ================= LÓGICA =================
+    const grid = document.getElementById('grid');
+    const reader = document.getElementById('reader');
+    const readerHeading = document.getElementById('readerHeading');
+    const readerContent = document.getElementById('readerContent');
+    const readerStatus = document.getElementById('readerStatus');
+    const closeReader = document.getElementById('closeReader');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const final = document.getElementById('final');
+    const closeFinal = document.getElementById('closeFinal');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const KEY_PREFIX = 'cat_envelope_opened_';
+    const FINAL_SHOWN_KEY = 'cat_envelope_final_shown'; // <-- nova chave para lembrar se a mensagem final já apareceu
+    const storageKey = (i)=> KEY_PREFIX + i;
+    const isOpened = (i)=> localStorage.getItem(storageKey(i)) === '1';
+    const setOpened = (i)=> localStorage.setItem(storageKey(i), '1');
+    const clearAll = ()=> TITLES.forEach((_,i)=> localStorage.removeItem(storageKey(i)));
+
+    // helpers para a mensagem final
+    const isFinalShown = ()=> localStorage.getItem(FINAL_SHOWN_KEY) === '1';
+    const setFinalShown = ()=> localStorage.setItem(FINAL_SHOWN_KEY, '1');
+    const clearFinalShown = ()=> localStorage.removeItem(FINAL_SHOWN_KEY);
+
+    let currentIndex = null; // carta em foco no leitor
+
+    function renderCards(){
+      grid.innerHTML = '';
+      TITLES.forEach((title, i)=>{
+        const card = document.createElement('article');
+        card.className = 'card' + (isOpened(i)?' open':'');
+        card.dataset.index = i;
+
+        const badge = document.createElement('span');
+        badge.className = 'badge-open';
+        badge.textContent = 'Aberta ✅';
+
+        const h = document.createElement('div');
+        h.className = 'title';
+        h.innerHTML = `<span class="dot"></span> Só abra quando ${title}`;
+
+        const env = document.createElement('div');
+        env.className = 'envelope';
+        env.tabIndex = 0;
+        env.setAttribute('role','button');
+        env.setAttribute('aria-expanded', isOpened(i)?'true':'false');
+        env.addEventListener('click', ()=> openReader(i));
+        env.addEventListener('keydown', (e)=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openReader(i); }});
+
+        const lip = document.createElement('div'); lip.className = 'lip';
+        const nose = document.createElement('div'); nose.className = 'nose';
+        const wl = document.createElement('div'); wl.className = 'whisker left';
+        const wr = document.createElement('div'); wr.className = 'whisker right';
+        const label = document.createElement('div'); label.className = 'front-label'; label.textContent = 'Clique para abrir 🐾';
+        env.append(lip,nose,wl,wr,label);
+
+        card.append(badge,h,env);
+        grid.appendChild(card);
+      });
+    }
+
+    function openReader(i){
+      // marca como aberta (persistente)
+      if(!isOpened(i)) localStorage.setItem(storageKey(i),'1');
+      currentIndex = i;
+      // Atualiza conteúdo do leitor
+      readerHeading.textContent = `Só abra quando ${TITLES[i]}`;
+      // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+      // ONDE EDITAR O CONTEÚDO:
+      // Altere a string correspondente no array CONTENT acima.
+      // Você pode usar HTML básico (<p>, <img>, <br>, <strong> etc.).
+      // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+      readerContent.innerHTML = CONTENT[i] || '<p>(Coloque sua mensagem longa aqui 😺💌)</p>';
+      readerStatus.textContent = `Carta ${i+1} de ${TITLES.length}`;
+
+      // Mostra leitor, esconde grade
+      reader.setAttribute('aria-hidden','false');
+      reader.classList.add('show');
+      grid.classList.add('hidden');
+
+      // Atualiza badges na grid quando voltar
+      updateGridBadges();
+
+      // verifica se completou
+      checkAllOpened();
+    }
+
+    function closeReaderView(){
+      reader.classList.remove('show');
+      reader.setAttribute('aria-hidden','true');
+      grid.classList.remove('hidden');
+      currentIndex = null;
+    }
+
+    function updateGridBadges(){
+      document.querySelectorAll('.card').forEach((card, idx)=>{
+        if(isOpened(idx)) card.classList.add('open');
+      });
+    }
+
+    function checkAllOpened(){
+      const all = TITLES.length;
+      let opened = 0;
+      for(let i=0;i<all;i++){ if(isOpened(i)) opened++; }
+      // só mostra a mensagem final se todas as cartas estiverem abertas E ela ainda não tiver sido exibida antes
+      if(opened === all && !isFinalShown()){
+        final.classList.add('show');
+        burstFloaties(60);
+        setFinalShown(); // marca que já foi mostrada — evita reaparecer
+      }
+    }
+
+    // Navegação próxima/anterior dentro da carta
+    function goto(delta){
+      if(currentIndex===null) return;
+      let j = currentIndex + delta;
+      if(j < 0) j = 0;
+      if(j > TITLES.length-1) j = TITLES.length-1;
+      if(j !== currentIndex){ openReader(j); }
+    }
+
+    closeReader.addEventListener('click', closeReaderView);
+    prevBtn.addEventListener('click', ()=> goto(-1));
+    nextBtn.addEventListener('click', ()=> goto(1));
+    document.addEventListener('keydown', (e)=>{
+      if(!reader.classList.contains('show')) return;
+      if(e.key==='Escape') closeReaderView();
+      if(e.key==='ArrowLeft') goto(-1);
+      if(e.key==='ArrowRight') goto(1);
+    });
+
+    // ========= Enfeites caindo =========
+    const ICONS = ['🐾','🐟','🧶','💗','😺'];
+    const layer = document.getElementById('floatLayer');
+
+    function spawnFloaty(){
+      const el = document.createElement('div');
+      el.className = 'floaty';
+      el.textContent = ICONS[Math.floor(Math.random()*ICONS.length)];
+      el.style.left = (Math.random()*100) + 'vw';
+      const dur = 6 + Math.random()*8; // s
+      el.style.animationDuration = dur + 's';
+      el.style.animationDelay = (Math.random()*4) + 's';
+      layer.appendChild(el);
+      setTimeout(()=>{ el.remove(); }, dur*1000 + 4500);
+    }
+    function loopFloaties(){ spawnFloaty(); if(Math.random()<0.6) spawnFloaty(); setTimeout(loopFloaties, 800); }
+    function burstFloaties(q=30){ for(let i=0;i<q;i++) setTimeout(spawnFloaty, i*60); }
+
+    // ========= Ações =========
+    document.getElementById('resetBtn').addEventListener('click', ()=>{
+      if(confirm('Tem certeza que deseja limpar o progresso local?')){
+        clearAll();
+        clearFinalShown(); // limpa também a marcação da mensagem final, para que ela possa aparecer de novo após reset
+        renderCards();
+      }
+    });
+    closeFinal.addEventListener('click', ()=> final.classList.remove('show'));
+
+    // Init
+    renderCards();
+    updateGridBadges();
+    checkAllOpened();
+    loopFloaties();
+  </script>
+</body>
+</html>
